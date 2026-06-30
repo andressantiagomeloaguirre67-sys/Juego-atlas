@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  id              String   @id @default(cuid())
+  groupCount      Int
+  status          String   @default("PLAYING")
+  createdAt       DateTime @default(now())
+
+  groups    Group[]
+  questions Question[]
+}
+
+model Question {
+  id            String @id @default(cuid())
+  gameId        String
+  text          String
+  type          String
+  options       String
+  correctAnswer String
+  order         Int
+
+  game        Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  groupAnswer GroupAnswer[]
+}
+
+model Group {
+  id     String @id @default(cuid())
+  gameId String
+  name   String
+  score  Int    @default(0)
+
+  game    Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  answers GroupAnswer[]
+}
+
+model GroupAnswer {
+  id         String   @id @default(cuid())
+  groupId    String
+  questionId String
+  answer     String
+  isCorrect  Boolean
+  answeredAt DateTime @default(now())
+
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, questionId])
+}
